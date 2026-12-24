@@ -1,13 +1,32 @@
 #pragma once
+#include <memory/allocator.h>
 #include <base/device_type.h>
 namespace mini_llm
 {
     class Buffer
     {
     public:
-        virtual ~Buffer() = default;
-        virtual void *data() = 0;
-        virtual size_t size() const = 0;
+        ~Buffer();
+        Buffer(void *data, size_t capacity, Device device,
+               std::shared_ptr<Allocator> &allocator)
+            : data_(data), capacity_(capacity), device_(device), allocator_(allocator) {};
+        Buffer(const Buffer &) = delete;
+        Buffer &operator=(const Buffer &) = delete;
+        void *data() const
+        {
+            return data_;
+        }
+
+        size_t capacity() const
+        {
+            return capacity_;
+        }
         virtual Device device() const = 0;
+
+    private:
+        size_t capacity_ = 0;
+        Device device_;
+        void *data_ = nullptr;
+        std::shared_ptr<Allocator> allocator_;
     };
 };

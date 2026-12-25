@@ -24,6 +24,7 @@ namespace mini_llm
         virtual Device device() const = 0;
 
     private:
+        int cnt = 0;
         size_t capacity_ = 0;
         Device device_;
         void *data_ = nullptr;

@@ -22,12 +22,15 @@ namespace mini_llm
             return capacity_;
         }
         virtual Device device() const = 0;
+        bool is_external() const;
+        void copy_from(const Buffer &buffer) const;
 
     private:
         int cnt = 0;
         size_t capacity_ = 0;
         Device device_;
         void *data_ = nullptr;
+        bool use_external_ = false;
         std::shared_ptr<Allocator> allocator_;
     };
 };

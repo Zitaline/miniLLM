@@ -4,6 +4,13 @@ namespace mini_llm
 {
     Buffer::~Buffer()
     {
-        allocator_->release(data_);
+        if (!use_external_)
+        {
+            if (allocator_ != nullptr && data_ != nullptr)
+            {
+                allocator_->release(data_);
+                data_ = nullptr;
+            }
+        }
     }
 };

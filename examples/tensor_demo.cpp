@@ -86,6 +86,7 @@ static void test_view_reshape()
 #ifdef MINI_LLM_USE_CUDA
 static void test_cpu_to_cuda_roundtrip()
 {
+    printf("meep\n");
     using namespace base;
     using namespace tensor;
 

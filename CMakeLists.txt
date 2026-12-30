@@ -60,6 +60,9 @@ endif()
 if(MINI_LLM_ENABLE_CUDA)
     target_compile_definitions(mini_llm PUBLIC MINI_LLM_USE_CUDA=1)
     target_link_libraries(mini_llm PUBLIC CUDA::cudart)
+    target_sources(mini_llm PRIVATE
+        kernels/cuda/softmax.cu
+    )
 endif()
 
 if(MINI_LLM_BUILD_EXAMPLES)

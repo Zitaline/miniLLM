@@ -6,8 +6,8 @@
 #include <float.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <torch/extension.h>
-#include <torch/types.h>
+// #include <torch/extension.h>
+// #include <torch/types.h>
 #include <vector>
 
 #define WARP_SZ 32
@@ -205,9 +205,9 @@ __global__ void online_safe_softmax_f32_per_token_kernel(float *x, float *y, int
     if (warp_idx == 0)
     {
         MD block_res = (lane_idx < NUM_WARPS) ? smem[lane_idx] : MD{-FLT_MAX, 0.0f};
-        block_res = warp_reduce_md_op<NUM_WARPS>(blcok_res);
+        block_res = warp_reduce_md_op<NUM_WARPS>(block_res);
         if (tid == 0)
-            smem[0] = blcok_res;
+            smem[0] = block_res;
     }
     __syncthreads();
     MD final_res = smem[0];

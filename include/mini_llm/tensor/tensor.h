@@ -49,8 +49,9 @@ namespace tensor
         base::Status _init_buffer(bool need_alloc, void *ptr); // new buffer, has data
         base::Status _allocate();                              // new buffer, no data
 
-        std::vector<int> nb_; // stride
-        std::vector<int> ne_; // elem per dim
+        std::string name_;
+        std::vector<int> nb_; // TODO: stride, 在量化中需要除blck_size
+        std::vector<int> ne_; // elem per dim, ne[0]存的是变化最快的那一维，在torch里的[B, S, dim]在ne是[dim, S, B]
         size_t size_ = 0;
         size_t nbytes_ = 0;
         base::DataType dtype_ = base::DataType::mFloat32;

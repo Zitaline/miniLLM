@@ -84,7 +84,6 @@ namespace tensor
 
     base::Status Tensor::to_cpu()
     {
-
         if (buffer_ == nullptr)
             return base::Status(base::StatusCode::mRuntimeError, "no buffer init yet...");
         if (device_ == nullptr || device_->type() == base::DeviceType::mUnknown)

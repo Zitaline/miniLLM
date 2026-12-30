@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <string>
-namespace mini_llm
+namespace base
 {
     enum class DataType
     {

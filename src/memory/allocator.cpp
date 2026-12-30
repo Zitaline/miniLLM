@@ -4,16 +4,16 @@
 
 #define ALIGNMENT 4
 
-namespace mini_llm
+namespace memory
 {
-    Status Allocator::memcpy(const void *sp, const void *dp, size_t nbytes,
-                             MemcpyType cpyType = MemcpyType::mMemcpyCPU2CPU,
-                             void *stream = nullptr, bool need_sync = false) const
+    base::Status Allocator::memcpy(const void *sp, const void *dp, size_t nbytes,
+                                   MemcpyType cpyType = MemcpyType::mMemcpyCPU2CPU,
+                                   void *stream = nullptr, bool need_sync = false) const
     {
         CHECK_NE(sp, nullptr);
         CHECK_NE(dp, nullptr);
         if (!nbytes)
-            return Status(StatusCode::mRuntimeError);
+            return base::Status(StatusCode::mRuntimeError);
         if (stream)
             cudaStream_t stream_ = static_cast<cudaStream_t>(stream);
         if (cpyType == MemcpyType::mMemcpyCPU2CPU)
@@ -44,15 +44,15 @@ namespace mini_llm
         }
         if (need_sync)
             cudaDeviceSynchronize();
-        return Status(StatusCode::mSuccess);
+        return base::Status(base::StatusCode::mSuccess);
     }
-    Status Allocator::memset_zero(void *ptr, size_t nbytes, void *stream, bool need_sync = false)
+    base::Status Allocator::memset_zero(void *ptr, size_t nbytes, void *stream, bool need_sync = false)
     {
-        if (device_.deviceType == DeviceType::mCPU)
+        if (device_.deviceType == base::DeviceType::mCPU)
         {
             std::memset(ptr, 0, nbytes);
         }
-        else if (device_.deviceType == DeviceType::mCUDA)
+        else if (device_.deviceType == base::DeviceType::mCUDA)
         {
             if (stream_)
             {
@@ -66,7 +66,7 @@ namespace mini_llm
             if (need_sync)
                 cudaDeviceSynchronize();
         }
-        return Status(StatusCode::mSuccess);
+        return base::Status(base::StatusCode::mSuccess);
     }
 
     class BaseCPUAlloctor : public Allocator
@@ -82,7 +82,7 @@ namespace mini_llm
             }
             buffers_map_.clear();
         }
-        Status allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_)
+        base::Status allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_)
         {
             size_t alloc_sz = nbytes + (ALIGNMENT - nbytes % ALIGNMENT);
             // if there's some memory alloc before now avaible, try use it
@@ -93,7 +93,7 @@ namespace mini_llm
                 if (it->first >= alloc_sz && it->first <= alloc_sz + 8) // make sure not too big
                 {
                     if (buffer_ != nullptr)
-                        return Status(StatusCode::mSuccess);
+                        return base::Status(base::StatusCode::mSuccess);
                     auto &bs = it->second;
                     for (int i = 0; i < bs.size(); i++)
                     {
@@ -106,19 +106,19 @@ namespace mini_llm
                 }
             }
             if (buffer_ != nullptr)
-                return Status(StatusCode::mSuccess);
+                return base::Status(base::StatusCode::mSuccess);
             // if there's no avaible memory, alloc
             void *d = malloc(alloc_sz);
             buffer_ = std::make_shared<Buffer>(d, alloc_sz, device_, this);
             buffers_map_.emplace_back(ptr, byte_size, true);
-            return Status(StatusCode::mSuccess);
+            return base::Status(base::StatusCode::mSuccess);
         }
-        Status deallocate(void *ptr) const
+        base::Status deallocate(void *ptr) const
         {
             if (!ptr)
-                return Status(StatusCode::mRuntimeError);
+                return base::Status(base::StatusCode::mRuntimeError);
             if (buffers_map_.empty())
-                return Status(StatusCode::mRuntimeError);
+                return base::Status(base::StatusCode::mRuntimeError);
             for (auto &it : buffers_map_)
             {
                 auto &bs = it->second;
@@ -130,14 +130,14 @@ namespace mini_llm
                     }
                 }
             }
-            return Status(StatusCode::mSuccess);
+            return base::Status(base::StatusCode::mSuccess);
         }
-        Status release(void *ptr) const
+        base::Status release(void *ptr) const
         {
             if (!ptr)
-                return Status(StatusCode::mRuntimeError);
+                return base::Status(base::StatusCode::mRuntimeError);
             if (buffers_map_.empty())
-                return Status(StatusCode::mRuntimeError);
+                return base::Status(base::StatusCode::mRuntimeError);
             for (auto &it : buffers_map_)
             {
                 auto &bs = it->second;
@@ -155,7 +155,7 @@ namespace mini_llm
         }
 
     private:
-        Device device_;
+        base::Device device_;
         mutable std::map<int, std::vector<Buffer>> buffers_map_;
     };
 
@@ -172,7 +172,7 @@ namespace mini_llm
             buffers_map_.clear();
         }
         explicit BaseCUDAAlloctor();
-        Status allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_) const
+        base::Status allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_) const
         {
             size_t alloc_sz = nbytes + (ALIGNMENT - nbytes % ALIGNMENT);
             // if there's some memory alloc before now avaible, try use it
@@ -183,7 +183,7 @@ namespace mini_llm
                 if (it->first >= alloc_sz && it->first <= alloc_sz + 8) // make sure not too big
                 {
                     if (buffer_ != nullptr)
-                        return Status(StatusCode::mSuccess);
+                        return base::Status(base::StatusCode::mSuccess);
                     auto &bs = it->second;
                     for (int i = 0; i < bs.size(); i++)
                     {
@@ -196,7 +196,7 @@ namespace mini_llm
                 }
             }
             if (buffer_ != nullptr)
-                return Status(StatusCode::mSuccess);
+                return base::Status(base::StatusCode::mSuccess);
             // if there's no avaible memory, alloc
             cudaError_t cudaState = cudaGetDevice(&id);
             void *d;
@@ -208,18 +208,18 @@ namespace mini_llm
                          "Error: CUDA error when allocating %lu MB memory! maybe there's no enough memory "
                          "left on  device.",
                          byte_size >> 20);
-                return Status(StatusCode::mRuntimeError, buf);
+                return base::Status(base::StatusCode::mRuntimeError, buf);
             }
             buffer_ = std::make_shared<Buffer>(d, alloc_sz, device_, this);
             buffers_map_.emplace_back(ptr, byte_size, true);
-            return Status(StatusCode::mSuccess);
+            return base::Status(base::StatusCode::mSuccess);
         }
-        Status deallocate(void *ptr) const
+        base::Status deallocate(void *ptr) const
         {
             if (!ptr)
-                return Status(StatusCode::mRuntimeError);
+                return base::Status(base::StatusCode::mRuntimeError);
             if (buffers_map_.empty())
-                return Status(StatusCode::mRuntimeError);
+                return base::Status(base::StatusCode::mRuntimeError);
             for (auto &it : buffers_map_)
             {
                 auto &bs = it->second;
@@ -231,14 +231,14 @@ namespace mini_llm
                     }
                 }
             }
-            return Status(StatusCode::mSuccess);
+            return base::Status(base::StatusCode::mSuccess);
         }
-        Status release(void *ptr) const
+        base::Status release(void *ptr) const
         {
             if (!ptr)
-                return Status(StatusCode::mRuntimeError);
+                return base::Status(base::StatusCode::mRuntimeError);
             if (buffers_map_.empty())
-                return Status(StatusCode::mRuntimeError);
+                return base::Status(base::StatusCode::mRuntimeError);
             for (auto &it : buffers_map_)
             {
                 auto &bs = it->second;
@@ -256,7 +256,7 @@ namespace mini_llm
         }
 
     private:
-        Device device_;
+        base::Device device_;
         // mutable std::map<int, size_t> no_busy_cnt_;
         // mutable std::map<int, std::vector<Buffer>> big_buffers_map_;
         // mutable std::map<int, std::vector<Buffer>> small_buffers_map_;
@@ -294,22 +294,22 @@ namespace mini_llm
     class BaseDeviceAlloctorFactory
     {
     public:
-        static Status get_instance(DeviceType device_type, std::shared_ptr<Allocator> &allocator_)
+        static base::Status get_instance(base::DeviceType device_type, std::shared_ptr<Allocator> &allocator_)
         {
-            if (device_type == DeviceType::mCPU)
+            if (device_type == base::DeviceType::mCPU)
             {
                 allocator_ = BaseCPUAllocatorFactory::get_instance();
-                return Status(StatusCode::mSuccess);
+                return base::Status(base::StatusCode::mSuccess);
             }
-            else if (device_type == DeviceType::mCUDA)
+            else if (device_type == base::DeviceType::mCUDA)
             {
                 allocator_ = BaseCUDAAllocatorFactory::get_instance();
-                return Status(StatusCode::mSuccess);
+                return base::Status(base::StatusCode::mSuccess);
             }
             else
             {
                 allocator_ = nullptr;
-                return Status(StatusCode::mRuntimeError, "Device Type not Implement yet...");
+                return base::Status(base::StatusCode::mRuntimeError, "Device Type not Implement yet...");
             }
         }
     };

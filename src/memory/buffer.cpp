@@ -1,6 +1,6 @@
 #include <include/mini_llm/memory/buffer.h>
 
-namespace mini_llm
+namespace memory
 {
     Buffer::~Buffer()
     {

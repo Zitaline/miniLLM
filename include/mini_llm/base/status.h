@@ -1,9 +1,21 @@
 #pragma once
 
 #include <string>
+#include <spdlog/spdlog.h>
 
-namespace mini_llm
+namespace base
 {
+    class NoCopyable
+    {
+    protected:
+        NoCopyable() = default;
+
+        ~NoCopyable() = default;
+
+        NoCopyable(const NoCopyable &) = delete;
+
+        NoCopyable &operator=(const NoCopyable &) = delete;
+    };
     enum class StatusCode
     {
         mSuccess = 0,
@@ -27,5 +39,27 @@ namespace mini_llm
     private:
         StatusCode code_;
         std::string message_;
+    };
+    class LOGGER
+    {
+        static void LOG(Status &status)
+        {
+            spdlog::set_pattern("%^[%Y-%m-%d %H:%M:%S.%e] [%l] [%s:%#] %v%$");
+            switch (status.code())
+            {
+            case StatusCode::mSuccess:
+                spdlog::info("[Status {}]: {}", status.code(), status.message());
+                break;
+            case StatusCode::mInvalidArgument:
+            case StatusCode::mUnsupported:
+                spdlog::warn("[Status {}]: {}", status.code(), status.message());
+                break;
+            case StatusCode::mOutOfMemory:
+            case StatusCode::mIOError:
+            case StatusCode::mRuntimeError:
+                spdlog::error("[Status {}]: {}", status.code(), status.message());
+                break;
+            }
+        }
     };
 };

@@ -1,6 +1,6 @@
 #pragma once
 
-namespace mini_llm
+namespace base
 {
     enum class DeviceType
     {

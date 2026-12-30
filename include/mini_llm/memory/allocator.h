@@ -18,7 +18,9 @@ namespace memory
     class Allocator
     {
     public:
-        virtual ~Allocator() = default;
+        virtual ~Allocator();
+        Allocator();
+        // virtual ~Allocator() = default;
         // virtual Status allocate(size_t bytes, std::shared_ptr<Buffer> &buffer) = 0;
         /* alloc memory only if there's no available */
         virtual base::Status allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_) = 0;
@@ -34,5 +36,63 @@ namespace memory
 
     private:
         base::Device device_;
+    };
+
+    class BaseCPUAlloctor : public Allocator
+    {
+    public:
+        BaseCPUAlloctor();
+        ~BaseCPUAlloctor();
+        base::Status allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_) {}
+        base::Status deallocate(void *ptr) const {}
+        base::Status release(void *ptr) const {}
+
+    private:
+        base::Device device_;
+        mutable std::map<int, std::vector<Buffer>> buffers_map_;
+    };
+
+    class BaseCUDAAlloctor : public Allocator
+    {
+    public:
+        ~BaseCUDAAlloctor();
+        BaseCUDAAlloctor();
+        base::Status allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_) const {}
+        base::Status deallocate(void *ptr) const {}
+        base::Status release(void *ptr) const {}
+
+    private:
+        base::Device device_;
+        // mutable std::map<int, size_t> no_busy_cnt_;
+        // mutable std::map<int, std::vector<Buffer>> big_buffers_map_;
+        // mutable std::map<int, std::vector<Buffer>> small_buffers_map_;
+        mutable std::map<int, std::vector<Buffer>> buffers_map_;
+    };
+
+    class BaseCPUAllocatorFactory
+    {
+    public:
+        static std::shared_ptr<BaseCPUAlloctor> get_instance()
+        {
+            if (instance_ == nullptr)
+                instance_ = std::make_shared<BaseCPUAlloctor>();
+            return instance_;
+        }
+
+    private:
+        static std::shared_ptr<BaseCPUAlloctor> instance_;
+    };
+    class BaseCUDAAllocatorFactory
+    {
+    public:
+        static std::shared_ptr<BaseCUDAAlloctor> get_instance()
+        {
+            if (instance_ == nullptr)
+                instance_ = std::make_shared<BaseCUDAAlloctor>();
+            return instance_;
+        }
+
+    private:
+        static std::shared_ptr<BaseCUDAAlloctor> instance_;
     };
 };

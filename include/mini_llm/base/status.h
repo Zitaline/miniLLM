@@ -8,13 +8,16 @@ namespace base
     class NoCopyable
     {
     protected:
-        NoCopyable() = default;
+        NoCopyable() = default; // 禁止外部构造
+
+        // 禁止移动
+        NoCopyable(NoCopyable &&) = delete;
 
         ~NoCopyable() = default;
 
-        NoCopyable(const NoCopyable &) = delete;
+        NoCopyable(const NoCopyable &) = delete; // 禁止拷贝构造
 
-        NoCopyable &operator=(const NoCopyable &) = delete;
+        NoCopyable &operator=(const NoCopyable &) = delete; // 禁止赋值
     };
     enum class StatusCode
     {

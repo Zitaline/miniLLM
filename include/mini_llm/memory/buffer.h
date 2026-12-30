@@ -6,10 +6,20 @@ namespace memory
     class Buffer
     {
     public:
-        ~Buffer();
-        Buffer(void *data, size_t capacity, base::Device device,
-               std::shared_ptr<Allocator> &allocator)
-            : data_(data), capacity_(capacity), device_(device), allocator_(allocator) {};
+        ~Buffer()
+        {
+
+            if (!use_external_)
+            {
+                if (allocator_ != nullptr && data_ != nullptr)
+                {
+                    allocator_->release(data_);
+                    data_ = nullptr;
+                }
+            }
+        }
+        Buffer(size_t nbytes, base::Device *device, std::shared_ptr<Allocator> &allocator, void *data = nullptr)
+            : data_(data), nbytes_(nbytes), device_(device), allocator_(allocator) {};
         Buffer(const Buffer &) = delete;
         Buffer &operator=(const Buffer &) = delete;
         void *data() const
@@ -17,18 +27,18 @@ namespace memory
             return data_;
         }
 
-        size_t capacity() const
+        size_t nbytes() const
         {
-            return capacity_;
+            return nbytes_;
         }
-        virtual base::Device device() const = 0;
         bool is_external() const;
         void copy_from(const Buffer &buffer) const;
 
     private:
+        bool use_external_;
         int cnt = 0;
-        size_t capacity_ = 0;
-        base::Device device_;
+        size_t nbytes_ = 0;
+        base::Device *device_;
         void *data_ = nullptr;
         bool use_external_ = false;
         std::shared_ptr<Allocator> allocator_;

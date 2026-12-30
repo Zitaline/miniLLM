@@ -25,7 +25,7 @@ namespace tensor
 
         template <typename T>
         T *_data();
-        bool _is_emptry() const;
+        bool _is_empty() const;
         base::Status _init_buffer(base::DataType dtype, bool need_alloc, void *ptr); // new buffer, has data
         base::Status _allocate(base::DataType dtype);                                // new buffer, no data
         base::Status _assign();

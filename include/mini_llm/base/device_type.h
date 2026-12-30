@@ -46,5 +46,5 @@ namespace base
     };
 
 };
-extern base::Device *g_cpuDevice = &base::Device::device(base::DeviceType::mCPU);
-extern base::Device *g_cudaDevice = &base::Device::device(base::DeviceType::mCUDA);
+extern base::Device *g_cpuDevice;
+extern base::Device *g_cudaDevice;

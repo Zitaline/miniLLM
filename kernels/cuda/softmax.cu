@@ -204,8 +204,8 @@ __global__ void online_safe_softmax_f32_per_token_kernel(float *x, float *y, int
     __syncthreads();
     if (warp_idx == 0)
     {
-        MD blcok_res = (lane_idx < NUM_WARPS) ? smem[lane_idx] : MD{-FLT_MAX, 0.0f};
-        blcok_res = warp_reduce_md_op<NUM_WARPS>(blcok_res);
+        MD block_res = (lane_idx < NUM_WARPS) ? smem[lane_idx] : MD{-FLT_MAX, 0.0f};
+        block_res = warp_reduce_md_op<NUM_WARPS>(blcok_res);
         if (tid == 0)
             smem[0] = blcok_res;
     }

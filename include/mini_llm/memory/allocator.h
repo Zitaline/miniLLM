@@ -38,11 +38,11 @@ namespace memory
         base::Device device_;
     };
 
-    class BaseCPUAlloctor : public Allocator
+    class BaseCPUAllocator : public Allocator
     {
     public:
-        BaseCPUAlloctor();
-        ~BaseCPUAlloctor();
+        BaseCPUAllocator();
+        ~BaseCPUAllocator();
         base::Status allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_) {}
         base::Status deallocate(void *ptr) const {}
         base::Status release(void *ptr) const {}
@@ -52,11 +52,11 @@ namespace memory
         mutable std::map<int, std::vector<Buffer>> buffers_map_;
     };
 
-    class BaseCUDAAlloctor : public Allocator
+    class BaseCUDAAllocator : public Allocator
     {
     public:
-        ~BaseCUDAAlloctor();
-        BaseCUDAAlloctor();
+        ~BaseCUDAAllocator();
+        BaseCUDAAllocator();
         base::Status allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_) const {}
         base::Status deallocate(void *ptr) const {}
         base::Status release(void *ptr) const {}
@@ -72,27 +72,27 @@ namespace memory
     class BaseCPUAllocatorFactory
     {
     public:
-        static std::shared_ptr<BaseCPUAlloctor> get_instance()
+        static std::shared_ptr<BaseCPUAllocator> get_instance()
         {
             if (instance_ == nullptr)
-                instance_ = std::make_shared<BaseCPUAlloctor>();
+                instance_ = std::make_shared<BaseCPUAllocator>();
             return instance_;
         }
 
     private:
-        static std::shared_ptr<BaseCPUAlloctor> instance_;
+        static std::shared_ptr<BaseCPUAllocator> instance_;
     };
     class BaseCUDAAllocatorFactory
     {
     public:
-        static std::shared_ptr<BaseCUDAAlloctor> get_instance()
+        static std::shared_ptr<BaseCUDAAllocator> get_instance()
         {
             if (instance_ == nullptr)
-                instance_ = std::make_shared<BaseCUDAAlloctor>();
+                instance_ = std::make_shared<BaseCUDAAllocator>();
             return instance_;
         }
 
     private:
-        static std::shared_ptr<BaseCUDAAlloctor> instance_;
+        static std::shared_ptr<BaseCUDAAllocator> instance_;
     };
 };

@@ -48,11 +48,11 @@ namespace memory
     }
     base::Status Allocator::memset_zero(void *ptr, size_t nbytes, void *stream, bool need_sync = false)
     {
-        if (device_.deviceType == base::DeviceType::mCPU)
+        if (device_->deviceType == base::DeviceType::mCPU)
         {
             std::memset(ptr, 0, nbytes);
         }
-        else if (device_.deviceType == base::DeviceType::mCUDA)
+        else if (device_->deviceType == base::DeviceType::mCUDA)
         {
             if (stream_)
             {
@@ -69,7 +69,7 @@ namespace memory
         return base::Status(base::StatusCode::mSuccess);
     }
 
-    base::Status BaseCPUAlloctor::release(void *ptr) const
+    base::Status BaseCPUAllocator::release(void *ptr) const
     {
         if (!ptr)
             return base::Status(base::StatusCode::mRuntimeError);
@@ -90,7 +90,7 @@ namespace memory
             }
         }
     }
-    BaseCPUAlloctor::~Allocator()
+    BaseCPUAllocator::~Allocator()
     {
         for (auto &it : buffers_map_)
         {
@@ -100,7 +100,7 @@ namespace memory
         buffers_map_.clear();
     }
 
-    base::Status BaseCPUAlloctor::allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_)
+    base::Status BaseCPUAllocator::allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_)
     {
         size_t alloc_sz = nbytes + (ALIGNMENT - nbytes % ALIGNMENT);
         // if there's some memory alloc before now avaible, try use it
@@ -131,7 +131,7 @@ namespace memory
         buffers_map_.emplace_back(ptr, byte_size, true);
         return base::Status(base::StatusCode::mSuccess);
     }
-    base::Status BaseCPUAlloctor::deallocate(void *ptr) const
+    base::Status BaseCPUAllocator::deallocate(void *ptr) const
     {
         if (!ptr)
             return base::Status(base::StatusCode::mRuntimeError);
@@ -151,7 +151,7 @@ namespace memory
         return base::Status(base::StatusCode::mSuccess);
     }
 
-    BaseCUDAAlloctor::~Allocator()
+    BaseCUDAAllocator::~Allocator()
     {
         for (auto &it : buffers_map_)
         {
@@ -161,7 +161,7 @@ namespace memory
         buffers_map_.clear();
     }
 
-    base::Status BaseCUDAAlloctor::release(void *ptr) const
+    base::Status BaseCUDAAllocator::release(void *ptr) const
     {
         if (!ptr)
             return base::Status(base::StatusCode::mRuntimeError);
@@ -183,7 +183,7 @@ namespace memory
         }
     }
 
-    base::Status BaseCUDAAlloctor::deallocate(void *ptr) const
+    base::Status BaseCUDAAllocator::deallocate(void *ptr) const
     {
         if (!ptr)
             return base::Status(base::StatusCode::mRuntimeError);
@@ -203,7 +203,7 @@ namespace memory
         return base::Status(base::StatusCode::mSuccess);
     }
 
-    base::Status BaseCUDAAlloctor::allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_) const
+    base::Status BaseCUDAAllocator::allocate(size_t nbytes, std::shared_ptr<Buffer> &buffer_) const
     {
         size_t alloc_sz = nbytes + (ALIGNMENT - nbytes % ALIGNMENT);
         // if there's some memory alloc before now avaible, try use it

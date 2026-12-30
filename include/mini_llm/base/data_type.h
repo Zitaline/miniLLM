@@ -1,6 +1,8 @@
 #pragma once
 #include <cstdint>
 #include <string>
+#include <cstddef>
+
 namespace base
 {
     enum class DataType
@@ -9,32 +11,25 @@ namespace base
         mFloat16,
         mBFloat16,
         mInt8,
-        mInt32
+        mInt32,
+        mUnknown
     };
-    size_t data_type_sz(DataType dtype)
+    inline size_t data_type_sz(DataType dtype) // must inline
     {
-        if (dtype == DataType::mFloat32)
+        switch (dtype)
         {
+        case DataType::mFloat32:
             return sizeof(float);
-        }
-        else if (dtype == DataType::mFloat16)
-        {
-            return 2;
-        }
-        else if (dtype == DataType::mBFloat16)
-        {
-            return 2;
-        }
-        else if (dtype == DataType::mInt8)
-        {
-            return 2;
-        }
-        else if (dtype == DataType::mInt32)
-        {
-            return 2;
-        }
-        else
-        {
+        case DataType::mFloat16:
+            return sizeof(uint16_t); // IEEE 754 half
+        case DataType::mBFloat16:
+            return sizeof(uint16_t); // bfloat16
+        case DataType::mInt8:
+            return sizeof(int8_t);
+        case DataType::mInt32:
+            return sizeof(int32_t);
+        case DataType::mUnknown:
+        default:
             return 0;
         }
     }

@@ -40,7 +40,7 @@ static void test_cpu_fill_and_readback()
     using namespace memory;
 
     Tensor t(DataType::mFloat32, 4, 2, true);
-    assert(t.device() == DeviceType::mCPU);
+    assert(t.device() != nullptr && t.device()->type() == DeviceType::mCPU);
     assert(t.buffer() && t.buffer()->data());
 
     float *p = t._data<float>();
@@ -68,14 +68,19 @@ static void test_view_reshape()
         p[i] = float(i);
 
     std::vector<int> dims{3, 2};
-    base::Status st = t.view(&dims);
-    if (st.ok())
-    {
-        assert(t.get_dim(0) == 3 && t.get_dim(1) == 2);
-        assert(t._data<float>()[0] == 0.0f); // view 共享数据
-    }
-    st = t.reshape(&dims);
-    assert(st.ok() || !st.ok()); // 至少不应崩溃
+    base::Status st = t.view(dims);
+    assert(st.ok());
+    assert(t.get_dim(0) == 3 && t.get_dim(1) == 2);
+    assert(t._data<float>()[0] == 0.0f); // view 共享数据
+    st = t.reshape(std::vector<int>{6});
+    assert(st.ok());
+    assert(t.numel() == 6);
+    st = t.reshape(std::vector<int>{2, 3});
+    assert(st.ok());
+    st = t.reshape(std::vector<int>{2, 4});
+    assert(!st.ok()); // 元素数不一致应失败
+    st = t.reshape(std::vector<int>{1, 6});
+    assert(st.ok());
 }
 
 #ifdef MINI_LLM_USE_CUDA

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <utility>
 #include <spdlog/spdlog.h>
 
 namespace base
@@ -8,15 +9,11 @@ namespace base
     class NoCopyable
     {
     protected:
-        NoCopyable() = default; // 禁止外部构造
-
-        // 禁止移动
-        NoCopyable(NoCopyable &&) = delete;
-
+        NoCopyable() = default;             // 禁止外部构造
+        NoCopyable(NoCopyable &&) = delete; // 禁止移动
         ~NoCopyable() = default;
-
         NoCopyable(const NoCopyable &) = delete; // 禁止拷贝构造
-
+        NoCopyable &operator=(NoCopyable &&) = delete;
         NoCopyable &operator=(const NoCopyable &) = delete; // 禁止赋值
     };
     enum class StatusCode
@@ -43,24 +40,43 @@ namespace base
         StatusCode code_;
         std::string message_;
     };
+    inline const char *status_code_name(StatusCode code)
+    {
+        switch (code)
+        {
+        case StatusCode::mSuccess:
+            return "Success";
+        case StatusCode::mInvalidArgument:
+            return "InvalidArgument";
+        case StatusCode::mOutOfMemory:
+            return "OutOfMemory";
+        case StatusCode::mIOError:
+            return "IOError";
+        case StatusCode::mUnsupported:
+            return "Unsupported";
+        case StatusCode::mRuntimeError:
+            return "RuntimeError";
+        }
+        return "Unknown";
+    }
     class LOGGER
     {
-        static void LOG(Status &status)
+    public:
+        static void LOG(const Status &status)
         {
-            spdlog::set_pattern("%^[%Y-%m-%d %H:%M:%S.%e] [%l] [%s:%#] %v%$");
             switch (status.code())
             {
             case StatusCode::mSuccess:
-                spdlog::info("[Status {}]: {}", status.code(), status.message());
+                spdlog::info("[Status {}]: {}", status_code_name(status.code()), status.message());
                 break;
             case StatusCode::mInvalidArgument:
             case StatusCode::mUnsupported:
-                spdlog::warn("[Status {}]: {}", status.code(), status.message());
+                spdlog::warn("[Status {}]: {}", status_code_name(status.code()), status.message());
                 break;
             case StatusCode::mOutOfMemory:
             case StatusCode::mIOError:
             case StatusCode::mRuntimeError:
-                spdlog::error("[Status {}]: {}", status.code(), status.message());
+                spdlog::error("[Status {}]: {}", status_code_name(status.code()), status.message());
                 break;
             }
         }

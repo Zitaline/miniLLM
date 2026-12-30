@@ -1,46 +1,34 @@
 #pragma once
-#include <memory/allocator.h>
-#include <base/device_type.h>
+
+#include <cstddef>
+#include <mini_llm/base/device_type.h>
+#include <mini_llm/base/status.h>
 namespace memory
 {
+    enum class MemcpyType
+    {
+        mMemcpyCPU2CPU,
+        mMemcpyCPU2CUDA,
+        mMemcpyCUDA2CPU,
+        mMemcpyCUDA2CUDA
+    };
+    class Allocator;
     class Buffer
     {
     public:
-        ~Buffer()
-        {
+        Buffer(void *data, size_t nbytes, base::Device *device, bool use_external = false)
+            : nbytes_(nbytes), device_(device), data_(data), use_external_(use_external) {}
 
-            if (!use_external_)
-            {
-                if (allocator_ != nullptr && data_ != nullptr)
-                {
-                    allocator_->release(data_);
-                    data_ = nullptr;
-                }
-            }
-        }
-        Buffer(size_t nbytes, base::Device *device, std::shared_ptr<Allocator> &allocator, void *data = nullptr)
-            : data_(data), nbytes_(nbytes), device_(device), allocator_(allocator) {};
-        Buffer(const Buffer &) = delete;
-        Buffer &operator=(const Buffer &) = delete;
-        void *data() const
-        {
-            return data_;
-        }
-
-        size_t nbytes() const
-        {
-            return nbytes_;
-        }
-        bool is_external() const;
-        void copy_from(const Buffer &buffer) const;
+        void *data() const { return data_; }
+        size_t nbytes() const { return nbytes_; }
+        bool is_external() const { return use_external_; }
+        base::Device *device() const { return device_; }
+        base::Status copy_from(const Buffer &src, Allocator *allocator) const;
 
     private:
         bool use_external_;
-        int cnt = 0;
         size_t nbytes_ = 0;
         base::Device *device_;
-        void *data_ = nullptr;
-        bool use_external_ = false;
-        std::shared_ptr<Allocator> allocator_;
+        void *data_;
     };
 };

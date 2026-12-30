@@ -1,5 +1,4 @@
 #pragma once
-#include <memory/allocator.h>
 
 namespace base
 {
@@ -9,40 +8,33 @@ namespace base
         mCUDA,
         mUnknown
     };
-    class Device : NoCopyable
+    class Device
     {
     public:
         static Device &device(DeviceType device_type)
         {
-            static Device device(device_type);
-            return device;
-        }
-
-        static DeviceType deviceType_;
-        static std::shared_ptr<memory::Allocator> allocator_;
-
-    private:
-        Device(DeviceType device_type)
-        {
-            deviceType_ = device_type;
+            static Device cpu_device(DeviceType::mCPU);
+            static Device cuda_device(DeviceType::mCUDA);
+            static Device unknown_device(DeviceType::mUnknown);
             switch (device_type)
             {
             case DeviceType::mCPU:
-                allocator_ = memory::BaseCPUAllocatorFactory().get_instance();
-                break;
+                return cpu_device;
             case DeviceType::mCUDA:
-                allocator_ = memory::BaseCUDAAllocatorFactory().get_instance();
-                break;
+                return cuda_device;
             case DeviceType::mUnknown:
             default:
-                break;
+                return unknown_device;
             }
         }
-        ~Device()
-        {
-            allocator_->~Allocator();
-            deviceType_ = DeviceType::mUnknown;
-        }
+
+        DeviceType type() const { return device_type_; }
+        bool operator==(const Device &other) const { return this == &other; }
+        bool operator!=(const Device &other) const { return this != &other; }
+
+    private:
+        explicit Device(DeviceType device_type) : device_type_(device_type) {}
+        DeviceType device_type_ = DeviceType::mUnknown;
     };
 
 };
